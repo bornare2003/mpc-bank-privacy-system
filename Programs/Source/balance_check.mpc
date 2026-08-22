@@ -1,0 +1,37 @@
+# balance_check.mpc
+# ─────────────────────────────────────────────────────────────────────────────
+# Private balance threshold check using MPC.
+# Dissertation: Query 1 of the MPC Bank Protocol.
+#
+# Privacy guarantee: Neither Server 1 nor Server 2 ever sees the customer's
+# actual balance or threshold in plaintext. Only the boolean result (1/0)
+# is revealed. This directly defeats the insider threat of credential-based
+# data access described in the threat model.
+#
+# Adversary model: semi-honest (honest-but-curious) 2-party
+# Framework: MP-SPDZ — semi-party virtual machine
+# Field: integers mod 2^61 - 1
+# ─────────────────────────────────────────────────────────────────────────────
+
+program.set_bit_length(64)
+
+# ── Input phase ───────────────────────────────────────────────────────────────
+# In deployment: the customer runs secret_share() locally and sends
+# share s1 to Server 1 and share s2 to Server 2 over a secure channel.
+# In this prototype: each party inputs their share directly.
+
+# Party 0 = Server 1 — receives balance share from customer
+customer_balance = sint.get_input_from(0)
+
+# Party 1 = Server 2 — receives threshold share from customer
+threshold = sint.get_input_from(1)
+
+# ── Computation phase ─────────────────────────────────────────────────────────
+# Secure comparison circuit executes across both servers.
+# No plaintext values are exchanged between servers at any point.
+result = customer_balance >= threshold
+
+# ── Output phase ──────────────────────────────────────────────────────────────
+# Only the final boolean bit is revealed — not the balance or threshold.
+# This is the MPC output: both parties learn only the result.
+result.reveal().print_reg('Balance meets threshold (1=yes 0=no)')

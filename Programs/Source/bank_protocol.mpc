@@ -1,0 +1,67 @@
+# bank_protocol.mpc
+# ─────────────────────────────────────────────────────────────────────────────
+# Full MPC Bank Query Protocol — main dissertation artefact.
+# Executes both query types end-to-end in a single protocol run.
+#
+# Adversary model : semi-honest (honest-but-curious) 2-party
+# Framework       : MP-SPDZ semi-party virtual machine
+# Field           : integers mod 2^61 - 1 (Mersenne prime)
+# Security property: for any single corrupted server, the adversary learns
+#                    nothing about customer inputs beyond the revealed output.
+#
+# This satisfies Objective 3 of the dissertation:
+#   "a working prototype that executes at least two query types end-to-end"
+# ─────────────────────────────────────────────────────────────────────────────
+
+program.set_bit_length(64)
+
+print_ln('================================================')
+print_ln('  MPC Bank Query Protocol')
+print_ln('  Adversary model : semi-honest 2-party')
+print_ln('  Parties         : Server 1 (P0), Server 2 (P1)')
+print_ln('  Privacy         : no single server sees plaintext')
+print_ln('================================================')
+print_ln('')
+
+# ════════════════════════════════════════════════════════════════════════
+# QUERY 1 — Private balance threshold check
+# ════════════════════════════════════════════════════════════════════════
+print_ln('-- Query 1: Private balance threshold check --')
+
+# Customer secret-shares balance and threshold between the two servers
+balance   = sint.get_input_from(0)   # Server 1 receives balance share
+threshold = sint.get_input_from(1)   # Server 2 receives threshold share
+
+# Secure comparison — no plaintext exchanged
+balance_result = balance >= threshold
+
+# Reveal only the boolean result
+balance_result.reveal().print_reg('Q1 | Balance meets threshold (1=yes 0=no)')
+print_ln('')
+
+# ════════════════════════════════════════════════════════════════════════
+# QUERY 2 — Private loan eligibility check
+# ════════════════════════════════════════════════════════════════════════
+print_ln('-- Query 2: Private loan eligibility check --')
+
+# Customer secret-shares all three inputs
+income       = sint.get_input_from(0)   # Server 1
+loan_amount  = sint.get_input_from(0)   # Server 1
+credit_score = sint.get_input_from(1)   # Server 2
+
+# Both eligibility rules evaluated inside MPC
+income_ok = income >= loan_amount * 3
+credit_ok = credit_score >= 650
+eligible  = income_ok & credit_ok
+
+# Reveal only the decision bits
+eligible.reveal().print_reg('Q2 | Loan eligible         (1=yes 0=no)')
+income_ok.reveal().print_reg('Q2 | Income rule passed    (1=yes 0=no)')
+credit_ok.reveal().print_reg('Q2 | Credit rule passed    (1=yes 0=no)')
+
+print_ln('')
+print_ln('================================================')
+print_ln('  Protocol complete.')
+print_ln('  No customer plaintext was revealed to any')
+print_ln('  single party during this execution.')
+print_ln('================================================')

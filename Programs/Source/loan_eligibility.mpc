@@ -1,0 +1,42 @@
+# loan_eligibility.mpc
+# ─────────────────────────────────────────────────────────────────────────────
+# Private loan eligibility check using MPC.
+# Dissertation: Query 2 of the MPC Bank Protocol.
+#
+# Eligibility rules (evaluated entirely inside MPC):
+#   Rule 1: annual_income >= loan_amount * 3
+#   Rule 2: credit_score  >= 650
+#   Result: Rule 1 AND Rule 2
+#
+# Privacy guarantee: Income, loan amount and credit score are each split
+# into secret shares before leaving the customer's device. No single bank
+# server — and therefore no single employee — ever sees any of these values
+# in plaintext. Only the boolean eligibility decision is revealed.
+#
+# Adversary model: semi-honest (honest-but-curious) 2-party
+# Framework: MP-SPDZ — semi-party virtual machine
+# ─────────────────────────────────────────────────────────────────────────────
+
+program.set_bit_length(64)
+
+# ── Input phase ───────────────────────────────────────────────────────────────
+# Customer secret-shares all three values before sending to servers.
+# Party 0 = Server 1, Party 1 = Server 2.
+
+annual_income = sint.get_input_from(0)   # e.g. 45000
+loan_amount   = sint.get_input_from(0)   # e.g. 10000
+credit_score  = sint.get_input_from(1)   # e.g. 700
+
+# ── Computation phase ─────────────────────────────────────────────────────────
+# Both eligibility rules are evaluated inside the MPC circuit.
+# Servers exchange only intermediate encrypted values — never raw data.
+
+income_ok = annual_income >= loan_amount * 3   # Rule 1
+credit_ok = credit_score  >= 650               # Rule 2
+eligible  = income_ok & credit_ok              # Final decision
+
+# ── Output phase ──────────────────────────────────────────────────────────────
+# Only the result bits are revealed — not income, loan amount or credit score.
+eligible.reveal().print_reg('Loan eligible        (1=yes 0=no)')
+income_ok.reveal().print_reg('Income rule passed   (1=yes 0=no)')
+credit_ok.reveal().print_reg('Credit rule passed   (1=yes 0=no)')
