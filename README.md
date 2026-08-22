@@ -116,3 +116,22 @@ Scripts/semi.sh bank_protocol
 - **Scheme:** Additive secret sharing
 - **Security property:** A single corrupted server learns nothing about
   customer inputs beyond the revealed boolean output.
+## Dashboard Screenshots
+
+### Overview
+![Overview](screenshots/01_overview.png)
+
+### Secret Sharing — Interactive Demo
+![Secret Sharing Demo](screenshots/02_secret_sharing.png)
+
+### Query 1 — Private Balance Check
+![Balance Check](screenshots/03_balance_check.png)
+
+### Query 2 — Private Loan Eligibility
+![Loan Eligibility](screenshots/04_loan_eligibility.png)
+
+### Benchmark Comparison — MPC vs Non-Private SQL
+![Benchmark Comparison](screenshots/05_benchmark.png)
+
+### Threat Mitigation Analysis
+![Threat Mitigation](screenshots/06_threat_mitigation.png)
